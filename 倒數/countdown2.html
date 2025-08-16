@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>722同學會最終倒數</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        #countdown-container {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- 歡迎頁面，包含進入按鈕 -->
+    <div id="welcome-page" class="flex flex-col items-center justify-center text-center p-8 rounded-2xl">
+        <h1 class="text-4xl md:text-5xl font-bold text-yellow-400 mb-6">歡迎來到最終倒數！</h1>
+        <p class="text-lg md:text-xl text-gray-300 mb-8">
+            請點擊下方按鈕以開始並播放背景音樂。
+        </p>
+        <button id="start-button" class="px-8 py-4 bg-yellow-400 text-gray-900 font-bold rounded-full shadow-lg hover:bg-yellow-500 transition-all transform hover:scale-105">
+            進入
+        </button>
+    </div>
+
+    <!-- 倒數計時器頁面，初始為隱藏 -->
+    <div id="countdown-container" class="bg-gray-800 p-8 md:p-12 rounded-2xl shadow-lg border border-gray-700 max-w-2xl w-full">
+        <h1 class="text-4xl md:text-5xl font-bold text-center mb-6 text-yellow-400">722同學會最終倒數</h1>
+        <p class="text-lg md:text-xl text-center text-gray-300 mb-8">
+            目標時間：2025年8月31日 中午12:00
+        </p>
+        
+        <div class="grid grid-cols-4 gap-2 md:gap-4 text-center">
+            <div class="bg-gray-700 p-4 rounded-xl">
+                <div id="days" class="text-3xl md:text-5xl font-bold text-red-500">0</div>
+                <div class="text-sm md:text-lg text-gray-400 mt-2">天</div>
+            </div>
+            <div class="bg-gray-700 p-4 rounded-xl">
+                <div id="hours" class="text-3xl md:text-5xl font-bold text-blue-500">0</div>
+                <div class="text-sm md:text-lg text-gray-400 mt-2">小時</div>
+            </div>
+            <div class="bg-gray-700 p-4 rounded-xl">
+                <div id="minutes" class="text-3xl md:text-5xl font-bold text-green-500">0</div>
+                <div class="text-sm md:text-lg text-gray-400 mt-2">分鐘</div>
+            </div>
+            <div class="bg-gray-700 p-4 rounded-xl">
+                <div id="seconds" class="text-3xl md:text-5xl font-bold text-purple-500">0</div>
+                <div class="text-sm md:text-lg text-gray-400 mt-2">秒</div>
+            </div>
+        </div>
+        
+        <div class="mt-12 text-center">
+            <p id="music-message" class="text-sm text-gray-400">
+                <!-- 這裡會顯示隨機播放的音樂提示 -->
+            </p>
+            <audio id="background-music" loop>
+                您的瀏覽器不支援 HTML5 音訊播放器。
+            </audio>
+            <button id="play-pause-button" class="mt-4 px-6 py-2 bg-yellow-400 text-gray-900 font-bold rounded-full shadow-lg hover:bg-yellow-500 transition-all">
+                暫停/播放音樂
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 設定最終倒數的日期和時間 (2025/8/31 中午12:00)
+        // JavaScript 的月份是從 0 開始，所以 8 月要寫成 7
+        const endDate = new Date('2025-08-31T12:00:00');
+        const audio = document.getElementById('background-music');
+        const startButton = document.getElementById('start-button');
+        const welcomePage = document.getElementById('welcome-page');
+        const countdownContainer = document.getElementById('countdown-container');
+        const playPauseButton = document.getElementById('play-pause-button');
+        const musicMessage = document.getElementById('music-message');
+
+        // 定義一個包含所有音檔名稱和編號的陣列
+        // 已更新為您提供的五首歌曲
+        const audioFiles = [
+            { id: 1, name: 'song1.mp3' },
+            { id: 2, name: 'song2.mp3' },
+            { id: 3, name: 'song3.mp3' },
+            { id: 4, name: 'song4.mp3' },
+            { id: 5, name: 'song5.mp3' }
+        ];
+
+        // 點擊「進入」按鈕的事件處理器
+        startButton.addEventListener('click', function() {
+            // 隱藏歡迎頁面
+            welcomePage.style.display = 'none';
+            // 顯示倒數計時器
+            countdownContainer.style.display = 'block';
+            
+            // 從音檔陣列中隨機選擇一個音檔
+            const randomIndex = Math.floor(Math.random() * audioFiles.length);
+            const selectedAudioFile = audioFiles[randomIndex];
+            
+            // 設定音訊來源並顯示訊息
+            audio.src = 'audio/' + selectedAudioFile.name;
+            musicMessage.innerText = `隨機播放第 ${selectedAudioFile.id} 首音樂：${selectedAudioFile.name}`;
+
+            // 嘗試播放音樂
+            audio.play().catch(e => {
+                console.log('無法自動播放音樂，請點擊播放按鈕。');
+            });
+            
+            // 立即執行一次，並每秒鐘更新一次倒數計時
+            updateCountdown();
+            setInterval(updateCountdown, 1000); 
+        });
+
+        // 暫停/播放按鈕的事件處理器
+        playPauseButton.addEventListener('click', function() {
+            if (audio.paused) {
+                audio.play();
+            } else {
+                audio.pause();
+            }
+        });
+
+        function updateCountdown() {
+            const now = new Date();
+            const timeDifference = endDate.getTime() - now.getTime();
+
+            // 如果時間到了，顯示訊息
+            if (timeDifference <= 0) {
+                document.getElementById('days').innerText = "0";
+                document.getElementById('hours').innerText = "0";
+                document.getElementById('minutes').innerText = "0";
+                document.getElementById('seconds').innerText = "0";
+                document.querySelector('h1').innerText = "時間到了！";
+                // 時間到時停止音樂
+                audio.pause();
+                return;
+            }
+
+            // 計算天、小時、分鐘、秒
+            const days = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeDifference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeDifference % (1000 * 60)) / 1000);
+
+            // 更新網頁上的數字
+            document.getElementById('days').innerText = days;
+            document.getElementById('hours').innerText = hours;
+            document.getElementById('minutes').innerText = minutes;
+            document.getElementById('seconds').innerText = seconds;
+        }
+
+    </script>
+
+</body>
+</html>
